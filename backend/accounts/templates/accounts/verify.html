@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<h2 id="page-title">E-postanı doğrula</h2>
+{% if validlink %}
+<p class="lead">Hesabını etkinleştirmek için e-posta adresini doğrula. Ardından giriş yapabilirsin.</p>
+<form method="post">{% csrf_token %}<button type="submit">E-postamı doğrula</button></form>
+{% else %}
+<p class="notice">Bu bağlantı geçersiz, kullanılmış veya süresi dolmuş.</p><a class="primary" href="{% url 'resend-verification' %}">Yeni doğrulama bağlantısı iste</a>
+{% endif %}
+{% endblock %}

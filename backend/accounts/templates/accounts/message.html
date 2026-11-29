@@ -1,0 +1,7 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<h2 id="page-title">{{ title }}</h2>
+<p class="notice" role="status">{{ message }}</p>
+<a class="primary" href="{% url 'login' %}">Giriş sayfasına git</a>
+<div class="links"><a href="{% url 'resend-verification' %}">Doğrulama bağlantısını yeniden gönder</a></div>
+{% endblock %}

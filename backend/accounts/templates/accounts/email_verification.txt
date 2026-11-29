@@ -1,0 +1,6 @@
+PassagePort'a hoş geldin.
+
+E-posta adresini doğrulamak için aşağıdaki bağlantıyı aç ve “E-postamı doğrula” düğmesine bas:
+{{ verification_url }}
+
+Bağlantı 1 saat geçerlidir. Hesabı sen oluşturmadıysan bu mesajı dikkate alma.

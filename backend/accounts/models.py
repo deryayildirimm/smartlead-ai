@@ -14,7 +14,7 @@ class UserManager(BaseUserManager):
         if not email or not email.strip():
             raise ValueError("E-posta adresi gereklidir.")
         user = self.model(email=email.strip().lower(), **extra_fields)
-        user.set_password(password)  # None creates an unusable password for Wix readers.
+        user.set_password(password)  # None keeps imported/external accounts passwordless.
         user.save(using=self._db)
         return user
 
@@ -86,3 +86,9 @@ class ExternalIdentity(models.Model):
 
     def __str__(self):
         return f"{self.provider} / {self.user}"
+
+
+class AuthAttemptWindow(models.Model):
+    key = models.CharField(max_length=40, primary_key=True)
+    started_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveIntegerField(default=0)

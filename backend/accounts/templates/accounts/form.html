@@ -1,0 +1,40 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<h2 id="page-title">{{ title }}</h2>
+{% if kind == 'register' %}<p class="lead">Bir hesap oluştur, e-postanı doğrula ve okuma planını hazırla.</p>{% endif %}
+{% if kind == 'login' %}<p class="lead">Okuma planına kaldığın yerden devam et.</p>{% endif %}
+{% if kind == 'reset' or kind == 'resend' %}<p class="lead">Hesabında kullandığın e-posta adresini yaz.</p>{% endif %}
+{% if kind == 'confirm' and not validlink %}
+<p class="notice">Bu bağlantı geçersiz veya süresi dolmuş. Yeni bir şifre yenileme bağlantısı iste.</p><a class="primary" href="{% url 'password-reset' %}">Yeni bağlantı iste</a>
+{% else %}
+{% if form.errors %}<div role="alert"><ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}{% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}</ul></div>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% if kind == 'register' %}
+  <label for="display_name">Adın</label><input id="display_name" name="display_name" autocomplete="name" maxlength="150" value="{{ form.display_name.value|default_if_none:'' }}" required>
+  {% endif %}
+  {% if kind == 'login' %}
+  <label for="email">E-posta adresi</label><input id="email" name="username" type="email" autocomplete="username" maxlength="254" value="{{ form.username.value|default_if_none:'' }}" required>
+  <label for="password">Şifre</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+  <input type="hidden" name="next" value="{{ next }}">
+  {% elif kind == 'register' %}
+  <label for="email">E-posta adresi</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="{{ form.email.value|default_if_none:'' }}" required>
+  <label for="password1">Şifre</label><input id="password1" name="password1" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-help" required>
+  <p class="help" id="password-help">En az 12 karakter kullan. Yaygın veya yalnızca rakamlardan oluşan şifrelerden kaçın.</p>
+  <label for="password2">Şifre tekrar</label><input id="password2" name="password2" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+  {% elif kind == 'confirm' or kind == 'change' %}
+  {% if kind == 'change' %}<label for="old_password">Mevcut şifre</label><input id="old_password" name="old_password" type="password" autocomplete="current-password" maxlength="128" required>{% endif %}
+  <label for="new_password1">Yeni şifre</label><input id="new_password1" name="new_password1" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+  <p class="help">En az 12 karakter kullan.</p>
+  <label for="new_password2">Yeni şifre tekrar</label><input id="new_password2" name="new_password2" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+  {% else %}
+  <label for="email">E-posta adresi</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="{{ form.email.value|default_if_none:'' }}" required>
+  {% endif %}
+  <button type="submit">{{ button }}</button>
+</form>
+{% endif %}
+<nav class="links" aria-label="Üyelik bağlantıları">
+{% if kind == 'login' %}<a href="{% url 'register' %}">Hesap oluştur</a><a href="{% url 'password-reset' %}">Şifremi unuttum</a><a href="{% url 'resend-verification' %}">Doğrulama e-postasını yeniden gönder</a>
+{% else %}<a href="{% url 'login' %}">Giriş yap</a>{% endif %}
+</nav>
+{% endblock %}

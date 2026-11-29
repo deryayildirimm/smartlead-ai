@@ -5,8 +5,9 @@ Kök dizindeki Flask uygulaması önceki sunum demosudur; yeni geliştirme bu kl
 
 ## Bu aşamada çalışanlar
 
-- E-posta ile tanımlanan UUID kullanıcıları ve ayrı personel girişi.
-- Wix hesabını ileride eşleştirecek dış kimlik tablosu. Parolasız oluşturulan okuyucuya Django parolası atanmaz.
+- E-posta ile tanımlanan UUID kullanıcıları; kayıt, giriş, çıkış, e-posta doğrulama ve şifre yenileme.
+- Elle yazılmış üyelik sayfaları ve oturumla korunan Okuma Planım; ayrı personel girişi ve giriş denemesi sınırı.
+- Eski / dış hesaplar için dış kimlik tablosu korunur; bu sürüm Wix üyeliğine bağlı değildir.
 - İlk beş tür: bilim kurgu, felsefe, fantastik, mizah ve polisiye. Her türe isteğe bağlı açıklama girilebilir.
 - Kitap/yazar kataloğu: bir kitaba birden fazla yazar ve tür bağlanabilir; yazar sırası bağlantı kaydında tutulur.
 - Birden fazla tür veya “Benim için seç”, 1–60 dakika okuma süresi, haftanın günleri, yerel saat ve IANA saat dilimi.
@@ -15,9 +16,10 @@ Kök dizindeki Flask uygulaması önceki sunum demosudur; yeni geliştirme bu kl
 - Ayrı hesap durumu, e-posta doğrulaması, izin geçmişi ve gönderim planı.
 - Yönetim panelinde kullanıcı/tür yönetimi; tercih/plan/izin/dış kimlik kayıtlarının salt okunur incelenmesi.
 
-**Wix oturum bağlantısı, okuyucu ekranları, baskı/çeviri ve gerçek pasaj havuzu ile e-posta gönderimi henüz eklenmedi.**
-Şimdilik API, Django personel oturumuyla yerelde denenebilir. İnternetten erişilebilen sahte üyelik veya kullanıcı kimliği bildirme uç noktası yoktur.
-Yeni planlar `DRAFT` olarak kalır; ayar kaydetmek gönderim izni oluşturmaz. İzin tablosu hazırdır, izin toplama akışı sonraki aşamadadır.
+**Üyelik ve okuyucu planı kendi Django sayfalarında çalışır.** Kurulum, gerçek SMTP ve
+Wix butonlarıyla bağlantı için [üyelik rehberini](../docs/independent-accounts.md) kullan.
+Yerelde e-postalar terminale yazılır. Yeni planlar `DRAFT` olarak kalır;
+ayar kaydetmek gönderim izni oluşturmaz veya e-posta gönderimi başlatmaz.
 
 ## Yerel kurulum
 
@@ -58,14 +60,17 @@ python manage.py runserver
 
 - Yönetim: <http://127.0.0.1:8000/admin/>
 - Türler: <http://127.0.0.1:8000/api/v1/genres/>
-- Yerel API oturumu: <http://127.0.0.1:8000/api-auth/login/>
+- Kayıt: <http://127.0.0.1:8000/uye-ol/>
+- Okuyucu girişi: <http://127.0.0.1:8000/giris/>
+- Okuma Planım: <http://127.0.0.1:8000/okuma-paneli/>
+- Yerel API denemesi (yalnız geliştirme): <http://127.0.0.1:8000/api-auth/login/>
 - Profil: <http://127.0.0.1:8000/api/v1/me/>
 - Okuma ayarları: <http://127.0.0.1:8000/api/v1/me/reading-settings/>
 
 Oluşturduğunuz personel hesabıyla yerel API oturumunu açtıktan sonra okuma ayarları sayfasının
 **Raw data** alanında `application/json` seçip aşağıdaki gövdeyi `PUT` ile gönderin.
 Sayfayı yenileyerek kaydı kontrol edin. Bu, personelin kendi ayarlarını deneyebildiği geliştirme ekranıdır;
-okuyucunun son arayüzü Wix'te hazırlanacaktır. Çıkış yaptıktan sonra özel API'ler `403` döner.
+okuyucu arayüzü `/okuma-paneli/` adresinde çalışır. Çıkış yaptıktan sonra özel API'ler `403` döner.
 
 ```json
 {
@@ -114,7 +119,7 @@ Bu adım yalnızca yetkili personelin yönetim panelindedir; yeni bir herkese a�
 Henüz ayar kaydetmemiş kullanıcı için `configured=false` ve varsayılanlar döner; GET kayıt oluşturmaz.
 İlk başarılı kayıtta `version=1`, `schedule_status=DRAFT` olur. Değişiklikte sürüm artar;
 aynı içeriğin tekrar gönderilmesi sürümü değiştirmez. Tür ve gün listeleri sıralanmış döner.
-Oturumla yapılan yazma istekleri CSRF koruması ister. Wix bağlantısı hazır olana kadar CORS açılmaz.
+Oturumla yapılan yazma istekleri CSRF koruması ister. Kendi sayfalarımız aynı origin üzerinde çalışır; CORS açılmaz.
 
 ## Kontroller
 
@@ -140,16 +145,14 @@ uv pip compile requirements.in -o requirements.txt
 uv pip compile requirements-dev.in -o requirements-dev.txt
 ```
 
-## Canlıya çıkmadan önceki geliştirme sırası
+## Sonraki geliştirme sırası
 
-1. **Wix kimlik köprüsü:** Velo backend oturumdaki üyeyi kendisi belirler. Django imzayı, süreyi, hedef siteyi
-   ve tekrar kullanım koşullarını doğrular. Kimlik `provider + site_id + subject` ile eşleşir;
-   e-posta benzerliğiyle hesap birleştirilmez. Mevcut personel hesabı okuyucuya otomatik bağlanmaz.
-2. **Wix okuyucu paneli:** tür/süre/gün/saat formu, kaydetmeden önce özet, kayıtlı tercihleri gösterme.
-3. **Pasaj yönetimi:** kitap, baskı/çeviri, kaynak ve kullanım hakkı; gerçek kitap pasajları.
-4. **İzin ve gönderim:** sürümlü izin metni, e-posta doğrulaması, aç/duraklat/durdur, görev kuyruğu,
-   tekrar gönderim koruması ve sağlayıcı geri bildirimleri.
-5. **Pilot:** az sayıda gönüllü okuyucuyla kullanımı ölçme; ardından quiz/rozet gibi oyunlaştırma.
+1. Django uygulamasını HTTPS test adresinde ve gerçek SMTP ile aç; Wix giriş/kayıt/plan butonlarını bağla.
+2. Kullanım hakları kontrol edilmiş bir pasajı tür ve süre tercihine göre okuyucuya göster.
+3. Gönderim izni, plan aç/duraklat/durdur, görev kuyruğu ve abonelikten çıkış akışını ekle.
+4. 5–10 gönüllü okuyucuyla pilot yap; ardından chatbot ve okuma geçmişini geliştir.
+
+Ayrıntılar: [üyelik ve yayınlama rehberi](../docs/independent-accounts.md).
 
 Eski `leads` kayıtları doğrulanmış üyelik veya yeni gönderim izni olarak otomatik aktarılmaz.
 İzin geçmişi yönetim arayüzünde değiştirilemez; veritabanı düzeyinde değişmez kayıt/retansiyon politikası sonraki aşamada ele alınır.
@@ -169,7 +172,7 @@ gunicorn passageport.wsgi:application
 HTTPS ve statik dosya servisi reverse proxy/hosting katmanında hazırlanır. `DJANGO_TRUST_PROXY=true`
 yalnızca istemciden gelen `X-Forwarded-Proto` başlığını temizleyen güvenilir proxy arkasında açılır.
 Üretim ayarları güvenli çerezleri ve HTTPS yönlendirmesini zorunlu kılar; geliştirme API giriş sayfası kapalıdır.
-Yedekleme, izleme, giriş denemesi sınırlama ve personel MFA kurulumu yayına hazırlık adımlarıdır.
+Yedekleme, izleme, personel MFA kurulumu yayına hazırlık adımlarıdır.
 
 ```bash
 DJANGO_SETTINGS_MODULE=passageport.settings.production python manage.py check --deploy

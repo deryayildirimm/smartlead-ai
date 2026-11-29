@@ -1,14 +1,17 @@
 # PassagePort
 
-Yeni ürün geliştirmesi **Python / Django 5.2 LTS + PostgreSQL** ile [backend/](backend/README.md)
-klasöründe başladı. Kullanıcı, yönetim girişi ve okuma tercih API'si bu temelde hazırlanıyor;
-okuyucu arayüzü ve üyelik için Wix ile devam edilecek.
+PassagePort'un yeni backend'i **Django 5.2 LTS + PostgreSQL** ile [backend/](backend/README.md)
+klasöründe geliştirilir. Üyelik, e-posta ile giriş, e-posta doğrulaması, şifre yenileme,
+çıkış ve Okuma Planım sayfaları Django'dadır; Wix Members veya Wix Forms gerekmez.
+Wix'teki butonlar bu uygulama sayfalarına yönlenir. Yönetici girişi ayrı yetki denetimi kullanır.
 
-Kurulum ve güncel kapsam: **[PassagePort backend](backend/README.md)**.
+- [Üyeliği çalıştırma, Wix bağlantısı ve sonraki aşamalar](docs/independent-accounts.md)
+- [Backend kurulumu ve kitap kataloğu](backend/README.md)
+- [Kullanıcı akışı ve veri modeli](docs/passageport-user-flow-and-data-model.md)
 
-Kullanıcı akışı ve veri modeli: [tasarım belgesi](docs/passageport-user-flow-and-data-model.md).
-
-Aşağıdaki bölüm önceki Flask sunum demosunu anlatır. Mevcut canlı servisin dağıtım ayarları bu aşamada değiştirilmedi.
+Bu değişiklik henüz canlıya dağıtılmadı. Gerçek e-posta sağlayıcısı ve HTTPS uygulama adresi
+bağlandıktan sonra akış test ortamında doğrulanmalıdır. Otomatik pasaj gönderimi henüz yoktur.
+Kök dizindeki Flask kodu önceki sunum demosudur.
 
 ---
 
