@@ -86,3 +86,12 @@ class ExternalIdentity(models.Model):
 
     def __str__(self):
         return f"{self.provider} / {self.user}"
+
+
+class AuthRateLimit(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    attempts = models.PositiveIntegerField(default=0)
+    window_started_at = models.DateTimeField(
+        default=timezone.now,
+        db_index=True,
+    )
