@@ -10,14 +10,9 @@ AUTH_ATTEMPT_LIMIT = 10
 AUTH_ATTEMPT_WINDOW = timedelta(minutes=15)
 
 
-
 def consume_auth_attempt(key):
     with transaction.atomic():
-        counter, _ = (
-            AuthRateLimit.objects
-            .select_for_update()
-            .get_or_create(key=key)
-        )
+        counter, _ = AuthRateLimit.objects.select_for_update().get_or_create(key=key)
 
         now = timezone.now()
         expires_at = counter.window_started_at + AUTH_ATTEMPT_WINDOW

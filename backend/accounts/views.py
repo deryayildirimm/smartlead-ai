@@ -1,31 +1,29 @@
-from django.db import transaction
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .exceptions import InvalidEmailVerificationLink
-from .services import verify_email
-
 from . import messages
-
+from .exceptions import InvalidEmailVerificationLink
 from .serializers import (
     RegisterSerializer,
     UserResponseSerializer,
     VerifyEmailSerializer,
 )
+from .services import verify_email
 from .throttles import EmailVerificationThrottle, RegistrationThrottle
-
 
 
 class MeView(APIView):
     def get(self, request):
         serializer = UserResponseSerializer(request.user)
-        return Response(serializer.data )
+        return Response(serializer.data)
+
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [RegistrationThrottle]
+
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -35,6 +33,7 @@ class RegisterView(APIView):
             UserResponseSerializer(user).data,
             status=status.HTTP_201_CREATED,
         )
+
 
 class VerifyEmailView(APIView):
     permission_classes = [AllowAny]

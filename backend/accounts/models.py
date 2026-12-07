@@ -6,31 +6,44 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from . import messages
+
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
+    @classmethod
+    def normalize_email(cls, email):
+        return super().normalize_email(email).strip().lower()
+
     def create_user(self, email, password=None, **extra_fields):
-        if not email or not email.strip():
-            raise ValueError("E-posta adresi gereklidir.")
-        user = self.model(email=email.strip().lower(), **extra_fields)
-        user.set_password(password)  # None creates an unusable password for Wix readers.
+        email = self.normalize_email(email)
+
+        if not email:
+            raise ValueError(messages.EMAIL_REQUIRED)
+
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)
         user.save(using=self._db)
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
+
         if extra_fields.get("is_staff") is not True:
-            raise ValueError("Yönetici için is_staff=True gereklidir.")
+            raise ValueError(messages.SUPERUSER_STAFF_REQUIRED)
+
         if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Yönetici için is_superuser=True gereklidir.")
+            raise ValueError(messages.SUPERUSER_FLAG_REQUIRED)
+
         if not password:
-            raise ValueError("Yönetici parolası gereklidir.")
+            raise ValueError(messages.SUPERUSER_PASSWORD_REQUIRED)
+
         return self.create_user(email, password, **extra_fields)
 
     def get_by_natural_key(self, email):
-        return self.get(email__iexact=email.strip())
+        return self.get(email__iexact=self.normalize_email(email))
 
 
 class User(AbstractBaseUser, PermissionsMixin):
@@ -55,10 +68,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def clean(self):
         super().clean()
-        self.email = self.email.strip().lower()
+        self.email = UserManager.normalize_email(self.email)
 
     def save(self, *args, **kwargs):
-        self.email = self.email.strip().lower()
+        self.email = UserManager.normalize_email(self.email)
         return super().save(*args, **kwargs)
 
     def __str__(self):

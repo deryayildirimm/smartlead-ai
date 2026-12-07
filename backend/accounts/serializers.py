@@ -1,11 +1,9 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
-
-from . import messages
-
 from rest_framework import serializers
 
+from . import messages
 from .models import User
 
 
@@ -24,20 +22,16 @@ class RegisterSerializer(serializers.Serializer):
     )
 
     def validate_email(self, value):
-        email = value.strip().lower()
+        email = User.objects.normalize_email(value)
 
         if User.objects.filter(email__iexact=email).exists():
-            raise serializers.ValidationError(
-                messages.EMAIL_ALREADY_IN_USE
-            )
+            raise serializers.ValidationError(messages.EMAIL_ALREADY_IN_USE)
 
         return email
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
-            raise serializers.ValidationError({
-                "password_confirm": messages.PASSWORD_MISMATCH
-            })
+            raise serializers.ValidationError({"password_confirm": messages.PASSWORD_MISMATCH})
 
         user = User(
             email=attrs["email"],
@@ -47,9 +41,7 @@ class RegisterSerializer(serializers.Serializer):
         try:
             validate_password(attrs["password"], user=user)
         except DjangoValidationError as error:
-            raise serializers.ValidationError({
-                "password": error.messages
-            }) from error
+            raise serializers.ValidationError({"password": error.messages}) from error
 
         return attrs
 
@@ -65,9 +57,9 @@ class RegisterSerializer(serializers.Serializer):
             email = validated_data["email"]
 
             if User.objects.filter(email__iexact=email).exists():
-                raise serializers.ValidationError({
-                    "email": [messages.EMAIL_ALREADY_IN_USE]
-                }) from error
+                raise serializers.ValidationError(
+                    {"email": [messages.EMAIL_ALREADY_IN_USE]}
+                ) from error
 
             raise
 
@@ -79,6 +71,7 @@ class VerifyEmailSerializer(serializers.Serializer):
         trim_whitespace=False,
         max_length=128,
     )
+
 
 class UserResponseSerializer(serializers.ModelSerializer):
     email_verified = serializers.SerializerMethodField()

@@ -12,10 +12,12 @@ def send_verification_email(user):
 
     token = email_verification_token.make_token(user)
 
-    fragment = urlencode({
-        "user_id": str(user.pk),
-        "token": token,
-    })
+    fragment = urlencode(
+        {
+            "user_id": str(user.pk),
+            "token": token,
+        }
+    )
 
     verification_url = f"{settings.EMAIL_VERIFICATION_PAGE_URL}#{fragment}"
     valid_minutes = settings.PASSWORD_RESET_TIMEOUT // 60

@@ -10,11 +10,7 @@ from .tokens import email_verification_token
 
 @transaction.atomic
 def verify_email(*, user_id: UUID, token: str) -> None:
-    user = (
-        User.objects.select_for_update()
-        .filter(pk=user_id)
-        .first()
-    )
+    user = User.objects.select_for_update().filter(pk=user_id).first()
 
     if (
         user is None
