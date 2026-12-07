@@ -1,0 +1,9 @@
+{% autoescape off %}
+E-posta adresini doğrulamak için bağlantıyı aç:
+
+{{ verification_url }}
+
+Bağlantı {{ valid_minutes }} dakika geçerlidir.
+Açılan sayfada doğrulamayı onayla.
+Bu kaydı sen oluşturmadıysan mesajı dikkate alma.
+{% endautoescape %}

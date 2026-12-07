@@ -13,3 +13,5 @@ SUPERUSER_STAFF_REQUIRED = "Yönetici için is_staff=True gereklidir."
 SUPERUSER_FLAG_REQUIRED = "Yönetici için is_superuser=True gereklidir."
 
 SUPERUSER_PASSWORD_REQUIRED = "Yönetici parolası gereklidir."
+
+EMAIL_VERIFICATION_SUBJECT = "PassagePort e-posta doğrulama"

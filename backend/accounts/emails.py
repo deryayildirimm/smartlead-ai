@@ -2,7 +2,9 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.template.loader import render_to_string
 
+from . import messages
 from .tokens import email_verification_token
 
 
@@ -20,17 +22,18 @@ def send_verification_email(user):
     )
 
     verification_url = f"{settings.EMAIL_VERIFICATION_PAGE_URL}#{fragment}"
-    valid_minutes = settings.PASSWORD_RESET_TIMEOUT // 60
+
+    body = render_to_string(
+        "accounts/emails/verify_email.txt",
+        {
+            "verification_url": verification_url,
+            "valid_minutes": settings.PASSWORD_RESET_TIMEOUT // 60,
+        },
+    ).strip()
 
     return send_mail(
-        subject="PassagePort e-posta doğrulama",
-        message=(
-            "E-posta adresini doğrulamak için bağlantıyı aç:\n\n"
-            f"{verification_url}\n\n"
-            f"Bağlantı {valid_minutes} dakika geçerlidir.\n"
-            "Açılan sayfada doğrulamayı onayla.\n"
-            "Bu kaydı sen oluşturmadıysan mesajı dikkate alma."
-        ),
+        subject=messages.EMAIL_VERIFICATION_SUBJECT,
+        message=body,
         from_email=None,
         recipient_list=[user.email],
     )
