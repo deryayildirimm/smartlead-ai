@@ -1,7 +1,7 @@
 from django.utils.crypto import salted_hmac
 from rest_framework.throttling import BaseThrottle
 
-from .rate_limits import consume_registration_attempt
+from .rate_limits import consume_auth_attempt
 
 
 class RegistrationThrottle(BaseThrottle):
@@ -19,7 +19,7 @@ class RegistrationThrottle(BaseThrottle):
             algorithm="sha256",
         ).hexdigest()
 
-        allowed, self.retry_after = consume_registration_attempt(key)
+        allowed, self.retry_after = consume_auth_attempt(key)
         return allowed
 
     def wait(self):

@@ -1,0 +1,2 @@
+class InvalidEmailVerificationLink(Exception):
+    pass

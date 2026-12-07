@@ -2,6 +2,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 
+from . import messages
+
 from rest_framework import serializers
 
 from .models import User
@@ -26,7 +28,7 @@ class RegisterSerializer(serializers.Serializer):
 
         if User.objects.filter(email__iexact=email).exists():
             raise serializers.ValidationError(
-                "Bu e-posta adresi zaten kullanılıyor."
+                messages.EMAIL_ALREADY_IN_USE
             )
 
         return email
@@ -34,7 +36,7 @@ class RegisterSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError({
-                "password_confirm": "Şifreler eşleşmiyor."
+                "password_confirm": messages.PASSWORD_MISMATCH
             })
 
         user = User(
@@ -64,7 +66,7 @@ class RegisterSerializer(serializers.Serializer):
 
             if User.objects.filter(email__iexact=email).exists():
                 raise serializers.ValidationError({
-                    "email": ["Bu e-posta adresi zaten kullanılıyor."]
+                    "email": [messages.EMAIL_ALREADY_IN_USE]
                 }) from error
 
             raise
@@ -77,3 +79,14 @@ class VerifyEmailSerializer(serializers.Serializer):
         trim_whitespace=False,
         max_length=128,
     )
+
+class UserResponseSerializer(serializers.ModelSerializer):
+    email_verified = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("id", "email", "display_name", "email_verified")
+        read_only_fields = fields
+
+    def get_email_verified(self, user):
+        return user.email_verified_at is not None
